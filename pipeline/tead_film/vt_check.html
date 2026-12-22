@@ -1,0 +1,33 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>VT3989 check</title>
+<style>html,body{margin:0;background:#05070c;overflow:hidden;font-family:"DejaVu Sans",sans-serif;color:#e7ebf2}
+#s{position:absolute;inset:0}
+#l{position:absolute;left:70px;bottom:64px;z-index:9}
+.k{font-size:23px;letter-spacing:.2em;color:#ffb05a;font-weight:700}
+.h{font-size:46px;font-weight:700;margin:10px 0 8px}.p{font-size:25px;color:#9fb0c8;max-width:1050px;line-height:1.45}
+.w{position:absolute;right:70px;top:60px;background:rgba(255,176,90,.12);border:1px solid rgba(255,176,90,.55);
+   border-radius:10px;padding:14px 24px;font-size:25px;color:#ffcf9a;font-weight:700;z-index:9}
+#g{position:absolute;inset:0;background:linear-gradient(to top,rgba(3,5,10,.95) 0%,rgba(3,5,10,.6) 22%,transparent 42%)}
+</style></head><body><div id="s"></div><div id="g"></div>
+<div class="w">MODELLED POSE &mdash; NOT OBSERVED</div>
+<div id="l"><div class="k">VT3989 &middot; C21H18F3NO3 &middot; MW 389.37</div>
+<div class="h">VT3989 in the TEAD3 lipid pocket</div>
+<div class="p">Conformer aligned onto the crystallographic VT105 pose (PDB 7CNL, chain B).
+Scaffold RMSD 0.45 &#8491;. Yellow = Cys368, the palmitoylation site. Grey = experimental VT105 for comparison.</div></div>
+<script src="assets/ngl.js"></script><script>
+const st=new NGL.Stage("s",{backgroundColor:"#05070c",quality:"high",sampleLevel:1,cameraFov:30});
+st.setSize("1920px","1080px");
+Promise.all([st.loadFile("assets/7CNL.cif",{ext:"cif"}),
+             st.loadFile("assets/VT3989_modelled_in_7CNL.sdf",{ext:"sdf"})]).then(([p,l])=>{
+  p.addRepresentation("cartoon",{sele:":B",colorValue:"#2e6fd8",color:"uniform",aspectRatio:3.2,radialSegments:20,opacity:.22});
+  p.addRepresentation("licorice",{sele:"(:B) and (230 or 232 or 248 or 301 or 317 or 345 or 367 or 371 or 374 or 391 or 394 or 396 or 416) and sidechainAttached",
+     colorValue:"#6f93c9",color:"uniform",radiusScale:.30,opacity:.55});
+  p.addRepresentation("licorice",{sele:":B and [G9C]",colorValue:"#c3ccda",color:"uniform",radiusScale:.62,opacity:.95});
+  p.addRepresentation("licorice",{sele:":B and 368",colorValue:"#ffe066",color:"uniform",radiusScale:1.5});
+  l.addRepresentation("licorice",{colorValue:"#1fbf80",color:"uniform",radiusScale:1.1});
+  l.addRepresentation("spacefill",{colorValue:"#38e8a0",color:"uniform",radiusScale:.95,opacity:.92});
+  p.autoView(":B and ([G9C] or 368)",0);
+  const m=new NGL.Matrix4().copy(st.viewerControls.getOrientation());
+  m.multiply(new NGL.Matrix4().makeRotationY(-0.55));
+  m.multiply(new NGL.Matrix4().makeScale(1.15,1.15,1.15));
+  st.viewerControls.orient(m); st.viewer.render(); window.__ready=true;});
+</script></body></html>
