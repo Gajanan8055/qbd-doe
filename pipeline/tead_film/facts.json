@@ -179,5 +179,18 @@
     "rejected": "The lowest-RMSD rigid alignment (0.13 A) was rejected: it produced 23 hard clashes under 2.2 A against Ala232, Phe248 and Val249.",
     "status": "MODEL - must be labelled as modelled on screen, never presented as observed.",
     "where_MD_helps": "The residual 4 close contacts reflect rigid-conformer placement. A proper minimisation or an MD trajectory in the solvated pocket would relax these. This is the concrete point at which the user's VT3989 MD run would improve on the model."
+  },
+  "potency": {
+    "chembl_id": "CHEMBL5918560",
+    "structure_match": "100% similarity to the verified VT3989 SMILES; C21H18F3NO3, MW 389.37, AlogP 4.76. Unnamed and unphased in ChEMBL - a patent-derived deposition.",
+    "only_published_value": "IC50 < 100 nM",
+    "relation": "< (CENSORED - this is an upper bound, not a measurement)",
+    "pchembl": null,
+    "source": "CHEMBL5729264, patent, 2022 (src_id 37)",
+    "assay": "Dual-Glo dual luciferase reporter (firefly + renilla), 384-well, 24 h compound treatment, Envision readout",
+    "assay_chembl_id": "CHEMBL5738360",
+    "target": "CHEMBL612545, listed as 'Unchecked' - ChEMBL has not curated the target",
+    "NOT_10nM": "No source anywhere gives VT3989 an IC50 of 10 nM. Putting 10 nM on screen would be fabrication. The defensible on-screen value is '<100 nM (patent, censored)'.",
+    "irony": "The single published potency number for VT3989 comes from a LUCIFERASE reporter assay. Luciferase is genuinely part of this story - as the readout that measures TEAD activity, never as a pocket in the protein."
   }
 }
