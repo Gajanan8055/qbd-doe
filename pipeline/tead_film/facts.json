@@ -48,11 +48,20 @@
       "resolution_A": 1.96,
       "ligands": {
         "MYR": "myristate, COVALENT to Cys368 at 1.74 A",
-        "WCF": "IAG933, 9.64 A away at the YAP-interface site",
+        "WCF": "IAG933, bound at the YAP-interface site. Closest heavy-atom distance to the myristate, measured WITHIN one chain: 10.01 A (chain A, MYR C13 - WCF C31); 10.03 A in chain B. Centroid-to-centroid 17.05 A.",
         "MYK": "second lipid-pocket binder, 3.20 A from Cys368",
         "1PG": "PEG, crystallisation artefact"
       },
-      "key": "Decisive: one crystal contains BOTH the covalent lipid in the lipid pocket AND an interface inhibitor at a separate site. IAG933 binds WITHOUT displacing the lipid - direct proof the two mechanisms are distinct."
+      "key": "Decisive: one crystal contains BOTH the covalent lipid in the lipid pocket AND an interface inhibitor at a separate site. IAG933 binds WITHOUT displacing the lipid - direct proof the two mechanisms are distinct.",
+      "corrections": [
+        {
+          "status": "corrected",
+          "was": "9.64 A between IAG933 and the myristate",
+          "now": "10.01 A (chain A), 10.03 A (chain B), closest heavy atom, measured within a single chain",
+          "why": "The 9.64 A figure recorded earlier does not reproduce. Re-measured with gemmi over all MYR/WCF pairs in all four chains: no pair, within-chain or cross-chain, gives 9.64 A. It was an error on my part, not a cross-chain artefact. The conclusion it supported is unaffected: IAG933 and the lipid occupy clearly separate, non-overlapping sites.",
+          "date": "2026-12-22"
+        }
+      ]
     },
     "8CAA": {
       "what": "TEAD4 + YTP-13",

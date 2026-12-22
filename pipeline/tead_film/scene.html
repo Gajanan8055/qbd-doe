@@ -25,6 +25,14 @@
   .chip{display:inline-block;background:rgba(110,168,255,.13);border:1px solid rgba(110,168,255,.42);
         border-radius:999px;padding:7px 20px;font-size:23px;color:#a9c8ff;margin:7px 10px 0 0}
   .warn{border-color:rgba(255,176,90,.5);background:rgba(255,176,90,.12);color:#ffcf9a}
+  .illus{position:absolute;left:96px;top:70px;background:rgba(255,176,90,.14);
+         border:2px solid rgba(255,176,90,.62);border-radius:999px;padding:14px 34px;
+         font-size:27px;font-weight:700;letter-spacing:.06em;color:#ffcf9a}
+  .scalebox{position:absolute;right:92px;top:150px;background:rgba(6,10,18,.92);
+            border:1px solid #1e2b44;border-radius:14px;padding:22px 30px 26px;min-width:300px}
+  .scalebox .lab{font-size:19px;font-weight:700;letter-spacing:.17em;color:#6ea8ff;margin-bottom:10px}
+  .scalebox .val{font-size:46px;font-weight:700;color:#e7ebf2;font-variant-numeric:tabular-nums;margin-bottom:16px}
+  .scalebox .bar{height:6px;background:#6ea8ff;border-radius:3px}
 </style></head>
 <body>
 <div id="stage"></div>
@@ -32,6 +40,7 @@
 <div id="scrim"></div>
 <div id="overlay"></div>
 <script src="assets/ngl.js"></script>
+<script src="anat.js"></script>
 <script>
 const W=1920,H=1080;
 const C={tead:"#2e6fd8",tead2:"#8fb6f2",yap:"#ff7a45",pal:"#ffc24d",drug:"#38e8a0",
@@ -98,6 +107,35 @@ async function build(){
   n.addRepresentation("licorice",{sele:":B and 368",color:"uniform",colorValue:C.cys,
       radiusScale:1.5,name:"cys"});
 
+  // ---------- 7CNL + MODELLED VT3989 --------------------------------------
+  // The protein is crystallographic. The ligand pose is NOT: it was built by MCS
+  // alignment onto the observed G9C/VT105 pose, then clash-filtered. Labelled on screen.
+  const v=await stage.loadFile("assets/VT3989_modelled_in_7CNL.sdf",{ext:"sdf",name:"v"});
+  v.setVisibility(false); S["v"]=v;
+  v.addRepresentation("spacefill",{color:"uniform",colorValue:C.drug,radiusScale:.95,name:"d"});
+  v.addRepresentation("licorice",{color:"uniform",colorValue:"#9affd4",radiusScale:.55,name:"l"});
+  // a copy of the 7CNL protein with the real ligand hidden, to host the model
+  const q=await load("q","7CNL.cif");
+  q.addRepresentation("cartoon",{sele:":B",color:"uniform",colorValue:C.tead,
+      aspectRatio:3.2,subdiv:12,radialSegments:20,opacity:.22,name:"c"});
+  q.addRepresentation("licorice",{sele:":B and 368",color:"uniform",colorValue:C.cys,
+      radiusScale:1.5,name:"cys"});
+  q.addRepresentation("licorice",{sele:":B and (232 or 248 or 249 or 364 or 372)",
+      color:"uniform",colorValue:C.relay,radiusScale:.9,name:"wall"});
+
+  // ---------- 8P0M : myristate AND IAG933 in one lattice --------------------
+  const p8=await load("p","8P0M.cif");
+  p8.addRepresentation("cartoon",{sele:":A",color:"uniform",colorValue:C.tead,
+      aspectRatio:3.2,subdiv:12,radialSegments:20,opacity:.80,name:"c"});
+  p8.addRepresentation("surface",{sele:":A and protein",colorValue:C.tead,color:"uniform",
+      opacity:.11,side:"front",surfaceType:"av",scaleFactor:2.2,name:"s"});
+  p8.addRepresentation("spacefill",{sele:":A and [MYR]",color:"uniform",colorValue:C.pal,
+      radiusScale:.85,name:"myr"});
+  p8.addRepresentation("spacefill",{sele:":A and [WCF]",color:"uniform",colorValue:C.drug,
+      radiusScale:.85,name:"wcf"});
+  p8.addRepresentation("licorice",{sele:":A and 368",color:"uniform",colorValue:C.cys,
+      radiusScale:1.5,name:"cys"});
+
   // ---- capture per-shot orientations --------------------------------------
   const shots={
     tead_wide : ["k",":C"],
@@ -105,7 +143,9 @@ async function build(){
     pocket    : ["k",":C and 344"],
     relay     : ["k",":C and (319 or 321 or 342 or 346 or 350 or 354) or (:C and 344)"],
     covalent  : ["m",":A and ([KK9] or 359)"],
-    noncov    : ["n",":B and ([G9C] or 368)"]
+    noncov    : ["n",":B and ([G9C] or 368)"],
+    modelled  : ["q",":B and ([G9C] or 368)"],
+    dual      : ["p",":A and ([MYR] or [WCF])"]
   };
   for(const [key,[sid,s]] of Object.entries(shots)){
     Object.values(S).forEach(c=>c.setVisibility(false));
@@ -127,9 +167,11 @@ function rep(sid,name,vis,opa){
   });
 }
 function only(sid){Object.entries(S).forEach(([k,c])=>c.setVisibility(k===sid));}
+function onlyMany(ids){Object.entries(S).forEach(([k,c])=>c.setVisibility(ids.indexOf(k)>=0));}
 const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 const clamp01=t=>Math.max(0,Math.min(1,t));
-const ZOOM={tead_wide:.80,yap_bind:.78,pocket:3.2,relay:1.7,covalent:2.4,noncov:2.4};
+const ZOOM={tead_wide:.80,yap_bind:.78,pocket:3.2,relay:1.7,covalent:2.4,noncov:2.4,
+            modelled:2.1,dual:1.25};
 function camera(key,spinDeg,zoom){
   const m=new NGL.Matrix4().copy(orient[key]);
   if(spinDeg) m.multiply(new NGL.Matrix4().makeRotationY(spinDeg*Math.PI/180));
@@ -152,15 +194,19 @@ function pdb(ids){
 // Every act is driven purely by t (seconds). No wall-clock, no RAF -> capture
 // is deterministic and reproducible.
 const ACTS=[
- {id:"A1",t0:0.0,t1:20.479},
- {id:"A2",t0:20.479,t1:51.029},
- {id:"A3",t0:51.029,t1:84.853},
- {id:"A4",t0:84.853,t1:122.334},
- {id:"A5",t0:122.334,t1:152.234},
- {id:"A6",t0:152.234,t1:174.076},
- {id:"A7",t0:174.076,t1:212.045},
+ {id:"A0",t0:0.0,t1:41.562},
+ {id:"A1",t0:41.562,t1:62.314},
+ {id:"A2",t0:62.314,t1:92.144},
+ {id:"A3",t0:92.144,t1:126.072},
+ {id:"A4",t0:126.072,t1:163.565},
+ {id:"A4b",t0:163.565,t1:210.149},
+ {id:"A5",t0:210.149,t1:240.548},
+ {id:"A6",t0:240.548,t1:262.344},
+ {id:"A6b",t0:262.344,t1:303.122},
+ {id:"A6c",t0:303.122,t1:332.198},
+ {id:"A7",t0:332.198,t1:370.678},
 ];
-const DURATION=212.045;
+const DURATION=370.678;
 
 function hideAllReps(){
   ["tead_surf","yap_cartoon","yap_stick","pal","pal_fill","relay","relay_fill","iface"]
@@ -173,6 +219,39 @@ function setT(t){
   const u=(t-a.t0)/(a.t1-a.t0);          // 0..1 within act
   ov.innerHTML=""; hideAllReps();
 
+  if(a.id==="A0"){                        // ---- patient -> cell -> nucleus (ILLUSTRATION)
+    Object.values(S).forEach(c=>c.setVisibility(false));
+    anat.show();
+    const sc=anat.draw(u);
+    if(u>.86){
+      lower("Scale","From the patient to the protein.",
+        "One point seven metres down to three nanometres \u2014 nine orders of magnitude. "+
+        "This descent is drawn by hand. Everything after it is measured from deposited coordinates.");
+    } else if(u>.70){
+      lower("Inside the nucleus","YAP and TEAD sit on the DNA itself.",
+        "The complex is roughly three nanometres across. This is the thing a drug has to reach "+
+        "\u2014 not a surface receptor, but a protein pair bound to the genome.");
+    } else if(u>.46){
+      lower("Inside one cell","TEAD is not on the cell surface.",
+        "It works in the nucleus. A drug has to cross the plasma membrane, cross the nuclear "+
+        "envelope, and find it there.");
+    } else if(u>.22){
+      lower("The disease","The lining loses its architecture.",
+        "Mesothelioma arises from the mesothelium. The ordered single sheet of flattened cells "+
+        "gives way to a disordered, dividing mass.");
+    } else {
+      lower("Where TEAD is","Start where the patient is.",
+        "Pleural mesothelioma arises in the pleura, the thin lining that wraps the lung.");
+    }
+    ov.insertAdjacentHTML("beforeend",
+      '<div class="illus">ILLUSTRATION OF SCALE \u2014 NOT STRUCTURAL DATA</div>'+
+      '<div class="scalebox"><div class="lab">SCALE</div>'+
+      '<div class="val">'+sc.label+'</div>'+
+      '<div class="bar" style="width:'+sc.bar+'px"></div></div>');
+    stage.viewer.render();
+    return true;
+  }
+  anat.hide();
   if(a.id==="A1"){                        // ---- TEAD1, the transcription factor
     only("k"); rep("k","tead_cartoon",true);
     rep("k","tead_surf",u>.45,.17);
@@ -225,6 +304,20 @@ function setT(t){
        <tr><td>Leu369</td><td>4.13 \u00c5</td><td>3.42 \u00c5</td></tr></table>`);
     pdb("<b>PDB 3KYS</b><br>measured in one copy: chain C + chain D");
   }
+  else if(a.id==="A4b"){                  // ---- VT3989, MODELLED pose
+    onlyMany(["q","v"]);
+    rep("q","c",true,.22); rep("q","cys",true); rep("q","wall",u>.35);
+    rep("v","d",true); rep("v","l",true);
+    camera("modelled",-26+48*ease(u),1.15);
+    lower("The clinical candidate","VT3989 in the pocket \u2014 modelled, not observed.",
+      "No crystal structure of VT3989 bound to TEAD has been deposited. This pose was built by "+
+      "aligning VT3989 onto the observed VT105 geometry in TEAD3, then selecting the conformer "+
+      "that least clashes with the pocket wall.",
+      '<span class="chip">scaffold RMSD 0.45 \u00c5</span>'+
+      '<span class="chip">180 contacts &lt; 4.5 \u00c5</span>'+
+      '<span class="chip warn">MODELLED POSE \u2014 NOT EXPERIMENTAL</span>');
+    pdb("<b>PDB 7CNL</b> protein (experimental)<br>ligand pose: <b>modelled</b> \u00b7 C\u2082\u2081H\u2081\u2088F\u2083NO\u2083");
+  }
   else if(a.id==="A5"){                   // ---- the drug occupies the pocket
     if(u<.5){
       only("m"); camera("covalent",-22+44*ease(u/.5),1);
@@ -251,6 +344,39 @@ function setT(t){
       "The keystone is gone, the YAP-binding surface destabilises, and the complex stops forming. Transcription of CTGF/CCN2, CYR61/CCN1 and ANKRD1 falls away, and the tumour cell loses the signal telling it to divide.",
       '<span class="chip">CTGF / CCN2</span><span class="chip">CYR61 / CCN1</span><span class="chip">ANKRD1</span>');
     pdb("<b>PDB 3KYS</b><br>YAP occupancy fading");
+  }
+  else if(a.id==="A6b"){                  // ---- how it is actually measured + IC50
+    only("k"); rep("k","tead_cartoon",true,.42); rep("k","tead_surf",true,.05);
+    camera("tead_wide",10+26*ease(u),1);
+    lower("How it is measured","The luciferase is the readout, not a pocket.",
+      "A luciferase gene is put under a TEAD-responsive promoter, so the cell emits light in "+
+      "proportion to TEAD activity. Block TEAD and the light goes out. This is where "+
+      "\u201cluciferase\u201d genuinely belongs in the story.");
+    if(u>.30) ov.insertAdjacentHTML("beforeend",
+      `<table class="tbl"><tr><th colspan="2">VT3989 \u00b7 published potency</th></tr>
+       <tr><td>IC\u2085\u2080</td><td>&lt; 100 nM</td></tr>
+       <tr><td>relation</td><td>\u201c&lt;\u201d censored</td></tr>
+       <tr><td>assay</td><td>Dual-Glo luciferase</td></tr>
+       <tr><td>source</td><td>patent, 2022</td></tr>
+       <tr><td>pChEMBL</td><td>none</td></tr></table>`);
+    if(u>.62) ov.insertAdjacentHTML("beforeend",
+      '<div style="position:absolute;right:92px;top:600px;max-width:520px;text-align:right">'+
+      '<span class="chip warn">an upper bound, not a measurement</span>'+
+      '<span class="chip warn">no source reports 10 nM</span></div>');
+    pdb("<b>CHEMBL5918560</b><br>assay CHEMBL5738360 \u00b7 target unchecked");
+  }
+  else if(a.id==="A6c"){                  // ---- two mechanisms, one crystal
+    only("p");
+    rep("p","c",true); rep("p","s",true,.11);
+    rep("p","myr",true); rep("p","wcf",u>.25); rep("p","cys",true);
+    camera("dual",-18+40*ease(u),1);
+    lower("Two mechanisms","One crystal, two drugs, two separate sites.",
+      "8P0M holds a myristate covalently bonded to Cys368 inside the central pocket, and IAG933 "+
+      "bound on the YAP interface 10 \u00c5 away. IAG933 does not displace the lipid \u2014 so these "+
+      "are genuinely different ways to drug the same protein.",
+      '<span class="chip">MYR \u2192 Cys368 \u00b7 1.74 \u00c5 covalent</span>'+
+      '<span class="chip">MYR \u2194 IAG933 \u00b7 10.01 \u00c5</span>');
+    pdb("<b>PDB 8P0M</b> \u00b7 1.96 \u00c5<br>chain A \u00b7 measured within one chain");
   }
   else {                                  // ---- A7 clinical truth
     only("k"); rep("k","tead_cartoon",true,.5); rep("k","tead_surf",true,.06);

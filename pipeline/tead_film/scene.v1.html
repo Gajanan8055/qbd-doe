@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>TEAD lipid-pocket inhibition</title>
+<style>
+  html,body{margin:0;padding:0;background:#05070c;overflow:hidden;
+    font-family:"DejaVu Sans",Helvetica,Arial,sans-serif;color:#e7ebf2}
+  #stage{position:absolute;inset:0}
+  #overlay{position:absolute;inset:0;pointer-events:none}
+  .lower{position:absolute;left:96px;bottom:88px;max-width:1080px}
+  .kicker{font-size:26px;letter-spacing:.22em;text-transform:uppercase;color:#6ea8ff;font-weight:700;margin-bottom:14px}
+  .kicker:after{content:"";display:block;width:68px;height:4px;background:#6ea8ff;margin-top:12px}
+  .head{font-size:62px;font-weight:700;line-height:1.14;margin:0 0 14px}
+  .sub{font-size:30px;line-height:1.42;color:#9fb0c8;margin:0}
+  .pdbtag{position:absolute;right:92px;bottom:92px;text-align:right;font-size:21px;color:#5d6f8a;line-height:1.6}
+  .pdbtag b{color:#8ea4c4;font-weight:700;letter-spacing:.09em}
+  .tbl{position:absolute;right:92px;top:140px;font-size:24px;border-collapse:collapse;background:rgba(6,10,18,.84);
+       border:1px solid #1e2b44;border-radius:12px;overflow:hidden}
+  .tbl td,.tbl th{padding:11px 20px;border-bottom:1px solid #16213a;text-align:right}
+  .tbl th{color:#6ea8ff;font-size:19px;letter-spacing:.11em;text-transform:uppercase}
+  .tbl td:first-child{text-align:left;color:#e7ebf2;font-weight:700}
+  .tbl td{color:#9fb0c8;font-variant-numeric:tabular-nums}
+  #vig{position:absolute;inset:0;background:radial-gradient(ellipse 72% 72% at 56% 42%,transparent 40%,rgba(0,0,0,.70) 100%)}
+  #scrim{position:absolute;inset:0;background:
+     linear-gradient(to top,rgba(3,5,10,.96) 0%,rgba(3,5,10,.90) 14%,rgba(3,5,10,.55) 30%,transparent 46%),
+     linear-gradient(to right,rgba(3,5,10,.92) 0%,rgba(3,5,10,.62) 26%,transparent 52%)}
+  .chip{display:inline-block;background:rgba(110,168,255,.13);border:1px solid rgba(110,168,255,.42);
+        border-radius:999px;padding:7px 20px;font-size:23px;color:#a9c8ff;margin:7px 10px 0 0}
+  .warn{border-color:rgba(255,176,90,.5);background:rgba(255,176,90,.12);color:#ffcf9a}
+</style></head>
+<body>
+<div id="stage"></div>
+<div id="vig"></div>
+<div id="scrim"></div>
+<div id="overlay"></div>
+<script src="assets/ngl.js"></script>
+<script>
+const W=1920,H=1080;
+const C={tead:"#2e6fd8",tead2:"#8fb6f2",yap:"#ff7a45",pal:"#ffc24d",drug:"#38e8a0",
+         relay:"#c77dff",cys:"#ffe066",dim:"#223049"};
+const stage=new NGL.Stage("stage",{backgroundColor:"#05070c",quality:"high",
+        sampleLevel:2,clipDist:0,fogNear:48,fogFar:100,cameraFov:32});
+stage.setSize(W+"px",H+"px");
+const ov=document.getElementById("overlay");
+let S={};                       // structures
+let orient={};                  // stored per-shot orientation matrices
+
+function sel(o){return o}
+async function load(id,file){
+  const c=await stage.loadFile("assets/"+file,{ext:"cif",name:id});
+  c.setVisibility(false); S[id]=c; return c;
+}
+
+// ---- build all representations once -------------------------------------
+async function build(){
+  // ---------- 3KYS : TEAD1 (chain C) + YAP peptide (chain D) + palmitate ----
+  const k=await load("k","3KYS.cif");
+  k.addRepresentation("cartoon",{sele:":C",color:"uniform",colorValue:C.tead,
+      opacity:1,side:"double",aspectRatio:3.2,subdiv:12,radialSegments:20,name:"tead_cartoon"});
+  k.addRepresentation("surface",{sele:":C and not [P1L]",colorValue:C.tead,color:"uniform",
+      opacity:.17,side:"front",surfaceType:"av",probeRadius:1.4,scaleFactor:2.4,
+      visible:false,name:"tead_surf"});
+  k.addRepresentation("cartoon",{sele:":D",color:"uniform",colorValue:C.yap,
+      aspectRatio:3.0,subdiv:12,radialSegments:20,visible:false,name:"yap_cartoon"});
+  k.addRepresentation("licorice",{sele:":D",color:"uniform",colorValue:C.yap,
+      radiusScale:.5,visible:false,name:"yap_stick"});
+  // palmitate — the real P1L at residue 344 (= canonical Cys359)
+  k.addRepresentation("licorice",{sele:":C and 344",color:"uniform",colorValue:C.pal,
+      radiusScale:1.5,visible:false,name:"pal"});
+  k.addRepresentation("spacefill",{sele:":C and 344",color:"uniform",colorValue:C.pal,
+      radiusScale:.42,opacity:.5,visible:false,name:"pal_fill"});
+  // the six verified relay residues (3KYS numbering)
+  k.addRepresentation("licorice",{sele:":C and (319 or 321 or 342 or 346 or 350 or 354)",
+      color:"uniform",colorValue:C.relay,radiusScale:1.05,visible:false,name:"relay"});
+  k.addRepresentation("spacefill",{sele:":C and (319 or 321 or 342 or 346 or 350 or 354)",
+      color:"uniform",colorValue:C.relay,radiusScale:.4,opacity:.42,visible:false,name:"relay_fill"});
+  // YAP interface on TEAD
+  k.addRepresentation("surface",{sele:":C and (240-250 or 272-276 or 313-323 or 341-357)",
+      color:"uniform",colorValue:C.yap,opacity:.3,visible:false,name:"iface"});
+
+  // ---------- 7CMM : TEAD1-YBD + K-975, covalent at Cys359 ------------------
+  const m=await load("m","7CMM.cif");
+  m.addRepresentation("cartoon",{sele:":A",color:"uniform",colorValue:C.tead,
+      aspectRatio:3.2,subdiv:12,radialSegments:20,opacity:.92,name:"c"});
+  m.addRepresentation("surface",{sele:":A and not [KK9]",colorValue:C.tead,color:"uniform",
+      opacity:.15,side:"front",surfaceType:"av",scaleFactor:2.2,name:"s"});
+  m.addRepresentation("spacefill",{sele:":A and [KK9]",color:"uniform",colorValue:C.drug,
+      radiusScale:.95,name:"d"});
+  m.addRepresentation("licorice",{sele:":A and 359",color:"uniform",colorValue:C.cys,
+      radiusScale:1.5,name:"cys"});
+
+  // ---------- 7CNL : TEAD3 + VT105 series, non-covalent --------------------
+  const n=await load("n","7CNL.cif");
+  n.addRepresentation("cartoon",{sele:":B",color:"uniform",colorValue:C.tead,
+      aspectRatio:3.2,subdiv:12,radialSegments:20,opacity:.92,name:"c"});
+  n.addRepresentation("surface",{sele:":B and protein",colorValue:C.tead,color:"uniform",
+      opacity:.15,side:"front",surfaceType:"av",scaleFactor:2.2,name:"s"});
+  n.addRepresentation("spacefill",{sele:":B and [G9C]",color:"uniform",colorValue:C.drug,
+      radiusScale:.95,name:"d"});
+  n.addRepresentation("licorice",{sele:":B and 368",color:"uniform",colorValue:C.cys,
+      radiusScale:1.5,name:"cys"});
+
+  // ---- capture per-shot orientations --------------------------------------
+  const shots={
+    tead_wide : ["k",":C"],
+    yap_bind  : ["k",":C or :D"],
+    pocket    : ["k",":C and 344"],
+    relay     : ["k",":C and (319 or 321 or 342 or 346 or 350 or 354) or (:C and 344)"],
+    covalent  : ["m",":A and ([KK9] or 359)"],
+    noncov    : ["n",":B and ([G9C] or 368)"]
+  };
+  for(const [key,[sid,s]] of Object.entries(shots)){
+    Object.values(S).forEach(c=>c.setVisibility(false));
+    S[sid].setVisibility(true);
+    S[sid].autoView(s,0);
+    stage.viewer.render();
+    orient[key]=stage.viewerControls.getOrientation().clone();
+  }
+  Object.values(S).forEach(c=>c.setVisibility(false));
+  window.__ready=true;
+}
+
+// ---- helpers -------------------------------------------------------------
+function rep(sid,name,vis,opa){
+  const c=S[sid]; if(!c)return;
+  c.eachRepresentation(r=>{
+    if(r.name===name){ r.setVisibility(vis);
+      if(opa!==undefined) r.setParameters({opacity:opa}); }
+  });
+}
+function only(sid){Object.entries(S).forEach(([k,c])=>c.setVisibility(k===sid));}
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const clamp01=t=>Math.max(0,Math.min(1,t));
+const ZOOM={tead_wide:.80,yap_bind:.78,pocket:3.2,relay:1.7,covalent:2.4,noncov:2.4};
+function camera(key,spinDeg,zoom){
+  const m=new NGL.Matrix4().copy(orient[key]);
+  if(spinDeg) m.multiply(new NGL.Matrix4().makeRotationY(spinDeg*Math.PI/180));
+  const z=(zoom===undefined?1:zoom)*(ZOOM[key]||1);
+  if(z!==1) m.multiply(new NGL.Matrix4().makeScale(z,z,z));
+  stage.viewerControls.orient(m);
+}
+function lower(kicker,head,sub,extra){
+  ov.innerHTML=`<div class="lower">
+    ${kicker?`<div class="kicker">${kicker}</div>`:""}
+    ${head?`<h1 class="head">${head}</h1>`:""}
+    ${sub?`<p class="sub">${sub}</p>`:""}
+    ${extra||""}</div>`;
+}
+function pdb(ids){
+  ov.insertAdjacentHTML("beforeend",`<div class="pdbtag">${ids}</div>`);
+}
+
+// ============================ TIMELINE ====================================
+// Every act is driven purely by t (seconds). No wall-clock, no RAF -> capture
+// is deterministic and reproducible.
+const ACTS=[
+ {id:"A1",t0:0.0,t1:20.479},
+ {id:"A2",t0:20.479,t1:51.029},
+ {id:"A3",t0:51.029,t1:84.853},
+ {id:"A4",t0:84.853,t1:122.334},
+ {id:"A5",t0:122.334,t1:152.234},
+ {id:"A6",t0:152.234,t1:174.076},
+ {id:"A7",t0:174.076,t1:212.045},
+];
+const DURATION=212.045;
+
+function hideAllReps(){
+  ["tead_surf","yap_cartoon","yap_stick","pal","pal_fill","relay","relay_fill","iface"]
+    .forEach(n=>rep("k",n,false));
+}
+
+function setT(t){
+  t=Math.max(0,Math.min(DURATION-0.001,t));
+  const a=ACTS.find(x=>t>=x.t0&&t<x.t1)||ACTS[ACTS.length-1];
+  const u=(t-a.t0)/(a.t1-a.t0);          // 0..1 within act
+  ov.innerHTML=""; hideAllReps();
+
+  if(a.id==="A1"){                        // ---- TEAD1, the transcription factor
+    only("k"); rep("k","tead_cartoon",true);
+    rep("k","tead_surf",u>.45,.17);
+    camera("tead_wide",-26+52*ease(u),1);
+    lower("The target","TEAD1 is not a receptor.",
+      "It is a transcription factor, inside the nucleus. Nothing binds it from the bloodstream \u2014 a drug has to reach the nucleus of the tumour cell.");
+    pdb("<b>PDB 3KYS</b><br>chain C \u00b7 TEAD1 YAP-binding domain");
+  }
+  else if(a.id==="A2"){                   // ---- YAP binds
+    only("k"); rep("k","tead_cartoon",true); rep("k","tead_surf",true,.12);
+    const app=clamp01(u/.4);
+    rep("k","yap_cartoon",true); rep("k","yap_stick",u>.5);
+    rep("k","iface",u>.55,.30*clamp01((u-.55)/.25));
+    S.k.eachRepresentation(r=>{if(r.name==="yap_cartoon")r.setParameters({opacity:.25+.75*app});});
+    camera("yap_bind",-20+40*ease(u),1);
+    lower("Upstream","NF2/Merlin loss switches the Hippo pathway off.",
+      "Unphosphorylated YAP enters the nucleus and wraps TEAD across three interfaces. TEAD supplies the DNA contact; YAP supplies the activation domain. Together they switch on growth genes.",
+      '<span class="chip">42 TEAD residues contact YAP</span>');
+    pdb("<b>PDB 3KYS</b><br>TEAD1 + YAP peptide (chain D)");
+  }
+  else if(a.id==="A3"){                   // ---- the real pocket
+    only("k"); rep("k","tead_cartoon",true);
+    rep("k","tead_surf",true,.20-.12*ease(clamp01(u/.5)));
+    rep("k","yap_cartoon",true);
+    S.k.eachRepresentation(r=>{if(r.name==="yap_cartoon")r.setParameters({opacity:.22});});
+    rep("k","pal",true); rep("k","pal_fill",u>.35,.5);
+    camera("pocket",-34+46*ease(u),1);
+    lower("The real pocket","A lipid is buried inside TEAD.",
+      "TEAD auto-palmitoylates \u2014 it attaches a 16-carbon fatty acid to itself, with no enzyme required. There is no \u201cluciferase pocket\u201d: luciferase is the reporter assay used to measure TEAD, not a part of it.",
+      '<span class="chip">Cys359 \u00b7 TEAD1</span><span class="chip">Cys380 \u00b7 TEAD2</span><span class="chip">Cys368 \u00b7 TEAD3</span>');
+    pdb("<b>PDB 3KYS</b><br>palmitate (P1L) modelled at Cys359");
+  }
+  else if(a.id==="A4"){                   // ---- the keystone (measured)
+    only("k"); rep("k","tead_cartoon",true); rep("k","tead_surf",true,.07);
+    rep("k","pal",true); rep("k","pal_fill",true,.38);
+    rep("k","relay",true); rep("k","relay_fill",u>.3,.40);
+    rep("k","yap_cartoon",true);
+    S.k.eachRepresentation(r=>{if(r.name==="yap_cartoon")
+      r.setParameters({opacity:.9-.55*ease(clamp01((u-.55)/.45))});});
+    camera("relay",-30+54*ease(u),1);
+    lower("Mechanism","The pocket sits directly under the YAP surface.",
+      "Six residues touch the palmitate on one face and YAP on the other. The lipid is a structural keystone holding that surface in shape \u2014 which is why a buried pocket can control a protein\u2013protein interface.");
+    if(u>.22) ov.insertAdjacentHTML("beforeend",
+      `<table class="tbl"><tr><th>TEAD1</th><th>\u2192 lipid</th><th>\u2192 YAP</th></tr>
+       <tr><td>Val334</td><td>3.32 \u00c5</td><td>3.20 \u00c5</td></tr>
+       <tr><td>Lys336</td><td>3.24 \u00c5</td><td>3.36 \u00c5</td></tr>
+       <tr><td>Pro357</td><td>3.69 \u00c5</td><td>3.26 \u00c5</td></tr>
+       <tr><td>Tyr361</td><td>3.29 \u00c5</td><td>2.90 \u00c5</td></tr>
+       <tr><td>Phe365</td><td>4.18 \u00c5</td><td>3.46 \u00c5</td></tr>
+       <tr><td>Leu369</td><td>4.13 \u00c5</td><td>3.42 \u00c5</td></tr></table>`);
+    pdb("<b>PDB 3KYS</b><br>measured in one copy: chain C + chain D");
+  }
+  else if(a.id==="A5"){                   // ---- the drug occupies the pocket
+    if(u<.5){
+      only("m"); camera("covalent",-22+44*ease(u/.5),1);
+      lower("The drug","A small molecule takes the lipid's place.",
+        "K-975 forms a covalent bond to Cys359 \u2014 1.76 \u00c5, a true C\u2013S bond, not a contact. The pocket is almost entirely hydrophobic, which is why these inhibitors are so greasy.",
+        '<span class="chip">covalent \u00b7 1.76 \u00c5</span>');
+      pdb("<b>PDB 7CMM</b><br>TEAD1-YBD + K-975");
+    } else {
+      only("n"); camera("noncov",-22+44*ease((u-.5)/.5),1);
+      lower("The drug","Or it blocks the pocket without bonding.",
+        "VT105 \u2014 from the same programme as the clinical candidate VT3989 \u2014 sits 3.75 \u00c5 from Cys368 in TEAD3. No covalent bond. It simply occupies the space the palmitate needs.",
+        '<span class="chip">non-covalent \u00b7 3.75 \u00c5</span>');
+      pdb("<b>PDB 7CNL</b><br>TEAD3 + VT105 (Vivace series)");
+    }
+  }
+  else if(a.id==="A6"){                   // ---- downstream
+    only("k"); rep("k","tead_cartoon",true); rep("k","tead_surf",true,.10);
+    rep("k","relay",true,.9); rep("k","pal",false);
+    rep("k","yap_cartoon",true);
+    const gone=ease(clamp01(u/.6));
+    S.k.eachRepresentation(r=>{if(r.name==="yap_cartoon")r.setParameters({opacity:.85*(1-gone)});});
+    camera("relay",24+30*ease(u),1);
+    lower("Downstream","No lipid \u2192 no stable YAP\u2013TEAD \u2192 no growth programme.",
+      "The keystone is gone, the YAP-binding surface destabilises, and the complex stops forming. Transcription of CTGF/CCN2, CYR61/CCN1 and ANKRD1 falls away, and the tumour cell loses the signal telling it to divide.",
+      '<span class="chip">CTGF / CCN2</span><span class="chip">CYR61 / CCN1</span><span class="chip">ANKRD1</span>');
+    pdb("<b>PDB 3KYS</b><br>YAP occupancy fading");
+  }
+  else {                                  // ---- A7 clinical truth
+    only("k"); rep("k","tead_cartoon",true,.5); rep("k","tead_surf",true,.06);
+    camera("tead_wide",40+18*ease(u),1);
+    lower("What the clinic actually shows","This controls disease. It does not cure cancer.",
+      "VT3989, phase 1/2 (NCT04665206, Nature Medicine 2025): 16.6% objective response rate in pleural mesothelioma at the 300 mg daily dose, 86% disease control, 172 patients. FDA Fast Track and Orphan Drug. No phase 3 readout yet.",
+      '<span class="chip">ORR 16.6%</span><span class="chip">DCR 86%</span>'+
+      '<span class="chip warn">albuminuria \u00b7 oedema \u00b7 fatigue</span>'+
+      '<span class="chip warn">not a cure</span>');
+    pdb("<b>Nature Medicine 2025</b><br>NCT04665206 \u00b7 n=172");
+  }
+  stage.viewer.render();
+  return true;
+}
+window.stage=stage; window.setT=setT; window.DURATION=DURATION; window.ACTS=ACTS;
+build();
+</script>
+</body></html>
