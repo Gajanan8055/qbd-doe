@@ -143,7 +143,41 @@
   },
   "lipid_identity": "Palmitate (C16) in 3KYS/5EMV; myristate (C14) in 8P0M. TEADs are reported to carry both; the narration says 'fatty acid' where the carbon count is not structure-specific.",
   "vt3989_caveat": {
-    "finding": "VT3989's chemical structure has NOT been publicly disclosed and no VT3989 co-crystal exists in the PDB (Frontiers review lists it as 'structure unavailable').",
-    "implication": "Any MD of VT3989 necessarily uses a modelled/docked pose, not an observed one. It must be labelled as modelled, and validated against the experimental analogues VT105 (7CNL) and K-975 (7CMM)."
+    "correction": "An earlier statement here said VT3989's structure was undisclosed. That was too absolute. Vendor catalogues list CAS 2506273-81-8, C21H18F3NO3, MW 389.37, and identify it as 'Compound 24'. The SMILES was verified independently with RDKit: formula and MW match exactly.",
+    "smiles": "C[C@H](CO)NC(=O)c1ccc2c(Oc3ccc(C(F)(F)F)cc3)cccc2c1",
+    "computed": {
+      "MW": 389.37,
+      "logP": 4.76,
+      "TPSA": 58.6,
+      "HBD": 2,
+      "HBA": 3,
+      "rot_bonds": 5
+    },
+    "what_is_still_missing": "A chemical structure is NOT a binding pose. There is still no VT3989-TEAD co-crystal in the PDB. Any depiction of VT3989 in the pocket is a MODEL."
+  },
+  "vt3989_model": {
+    "method": "VT3989 conformer MCS-aligned onto the crystallographic VT105 (G9C) pose in PDB 7CNL chain B, then selected from 300 conformers by clash avoidance subject to keeping the shared scaffold within 1.2 A of the observed pose.",
+    "chemotype_justification": {
+      "vs_VT105_7CNL": {
+        "tanimoto": 0.39,
+        "mcs_atoms": 14,
+        "shared_CF3_aryl": true
+      },
+      "vs_YTP13_8CAA": {
+        "tanimoto": 0.33,
+        "mcs_atoms": 17,
+        "shared_CF3_aryl": true
+      },
+      "logP_band": "VT3989 4.76 sits inside the 4.2-6.4 band of all experimentally observed lipid-pocket binders"
+    },
+    "result": {
+      "mcs_rmsd_to_crystal_pose_A": 0.45,
+      "protein_contacts_under_4.5A": 180,
+      "contacts_under_2.6A": 4,
+      "closest_approach_A": 2.21
+    },
+    "rejected": "The lowest-RMSD rigid alignment (0.13 A) was rejected: it produced 23 hard clashes under 2.2 A against Ala232, Phe248 and Val249.",
+    "status": "MODEL - must be labelled as modelled on screen, never presented as observed.",
+    "where_MD_helps": "The residual 4 close contacts reflect rigid-conformer placement. A proper minimisation or an MD trajectory in the solvated pocket would relax these. This is the concrete point at which the user's VT3989 MD run would improve on the model."
   }
 }
