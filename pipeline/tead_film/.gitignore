@@ -1,0 +1,10 @@
+# rendered output — reproducible from scene.html + narration.json
+frames/
+probe/
+audio/
+*.mp4
+*.wav
+render.log
+bench.mjs
+# vendored library — see fetch_deps.sh
+assets/ngl.js
