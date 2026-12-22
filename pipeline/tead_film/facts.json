@@ -1,40 +1,149 @@
 {
-  "subject": "TEAD lipid-pocket inhibition — verified scientific ground truth",
+  "subject": "TEAD lipid-pocket inhibition \u2014 verified scientific ground truth",
   "generated": "2026-12-22",
   "corrections_to_brief": [
-    {"wrong": "TED receptor", "right": "TEAD (TEA/ATTS-domain transcription factor, TEAD1-4). A nuclear transcription factor, NOT a cell-surface receptor.", "impact": "Opening shot must descend to a cell NUCLEUS, not a membrane receptor."},
-    {"wrong": "luciferase pocket", "right": "central palmitate (lipid) pocket. The 8xGTIIC-luciferase reporter is an ASSAY used to measure TEAD activity, not a structural feature.", "impact": "Never render a 'luciferase pocket'. It does not exist."},
-    {"wrong": "cures cancer", "right": "VT3989 phase 1/2: ORR 16.6% in pleural mesothelioma at 300 mg QD; DCR 86%; n=172. FDA Fast Track + Orphan Drug. No phase 3 readout.", "impact": "Claim disease control, never cure."}
+    {
+      "wrong": "TED receptor",
+      "right": "TEAD (TEA/ATTS-domain transcription factor, TEAD1-4). A nuclear transcription factor, NOT a cell-surface receptor.",
+      "impact": "Opening shot must descend to a cell NUCLEUS, not a membrane receptor."
+    },
+    {
+      "wrong": "luciferase pocket",
+      "right": "central palmitate (lipid) pocket. The 8xGTIIC-luciferase reporter is an ASSAY used to measure TEAD activity, not a structural feature.",
+      "impact": "Never render a 'luciferase pocket'. It does not exist."
+    },
+    {
+      "wrong": "cures cancer",
+      "right": "VT3989 phase 1/2: ORR 16.6% in pleural mesothelioma at 300 mg QD; DCR 86%; n=172. FDA Fast Track + Orphan Drug. No phase 3 readout.",
+      "impact": "Claim disease control, never cure."
+    }
   ],
   "structures": {
-    "5EMV": {"what": "Palmitoylated human TEAD2", "resolution_A": 2.0, "ligand": "P1L (palmitate) modeled AS residue 380", "key": "TEAD2 Cys380 is the palmitoylation site"},
-    "3KYS": {"what": "Human YAP : TEAD1 complex", "ligand": "P1L palmitate at residue 344 (construct numbering)", "numbering_offset": "+15 to canonical TEAD1 (100.0% identity over 206 residues)", "key": "Only structure containing BOTH palmitate and YAP - used for the allosteric measurement"},
-    "7CMM": {"what": "TEAD1-YBD + K-975", "resolution_A": 3.5, "ligand": "KK9", "key": "COVALENT: 1.76 A from Cys359 SG = C-S bond"},
-    "7CNL": {"what": "TEAD3 + VT105 (Vivace series, same programme as VT3989)", "resolution_A": 2.6, "ligand": "G9C / G9O", "key": "NON-COVALENT: 3.75 A from Cys368"}
+    "5EMV": {
+      "what": "Palmitoylated human TEAD2",
+      "resolution_A": 2.0,
+      "ligand": "P1L (palmitate) modeled AS residue 380",
+      "key": "TEAD2 Cys380 is the palmitoylation site"
+    },
+    "3KYS": {
+      "what": "Human YAP : TEAD1 complex",
+      "ligand": "P1L palmitate at residue 344 (construct numbering)",
+      "numbering_offset": "+15 to canonical TEAD1 (100.0% identity over 206 residues)",
+      "key": "Only structure containing BOTH palmitate and YAP - used for the allosteric measurement"
+    },
+    "7CMM": {
+      "what": "TEAD1-YBD + K-975",
+      "resolution_A": 3.5,
+      "ligand": "KK9",
+      "key": "COVALENT: 1.76 A from Cys359 SG = C-S bond"
+    },
+    "7CNL": {
+      "what": "TEAD3 + VT105 (Vivace series, same programme as VT3989)",
+      "resolution_A": 2.6,
+      "ligand": "G9C / G9O",
+      "key": "NON-COVALENT: 3.75 A from Cys368"
+    },
+    "8P0M": {
+      "what": "TEAD3 + IAG933",
+      "resolution_A": 1.96,
+      "ligands": {
+        "MYR": "myristate, COVALENT to Cys368 at 1.74 A",
+        "WCF": "IAG933, 9.64 A away at the YAP-interface site",
+        "MYK": "second lipid-pocket binder, 3.20 A from Cys368",
+        "1PG": "PEG, crystallisation artefact"
+      },
+      "key": "Decisive: one crystal contains BOTH the covalent lipid in the lipid pocket AND an interface inhibitor at a separate site. IAG933 binds WITHOUT displacing the lipid - direct proof the two mechanisms are distinct."
+    },
+    "8CAA": {
+      "what": "TEAD4 + YTP-13",
+      "resolution_A": 2.0,
+      "ligands": {
+        "U3O": "lipid-pocket binder, 5.48 A from Cys367",
+        "U3F": "interface-site binder, 9.38 A from Cys335"
+      },
+      "key": "Supplies TEAD4, completing TEAD1-4 from experimental structures."
+    }
   },
-  "conserved_palmitoylation_cysteine": {"TEAD1": "Cys359", "TEAD2": "Cys380", "TEAD3": "Cys368"},
+  "conserved_palmitoylation_cysteine": {
+    "TEAD1": "Cys359 (7CMM, 3KYS)",
+    "TEAD2": "Cys380 (5EMV)",
+    "TEAD3": "Cys368 (7CNL, 8P0M)",
+    "TEAD4": "Cys367 (8CAA)",
+    "note": "All four paralogs now confirmed from experimental structures, not homology."
+  },
   "central_finding": {
     "claim": "The lipid pocket is NOT remote from the YAP interface. It lies directly beneath it, sharing a wall of six residues that contact the palmitate on one face and YAP on the other. The palmitate is a structural keystone supporting the YAP-binding surface.",
     "method": "Measured within a single copy (chain C protein + chain D YAP peptide) of PDB 3KYS. Pocket lining <=4.5 A of palmitate; YAP contacts <4.0 A.",
     "relay_residues_canonical_TEAD1": [
-      {"res": "Val334", "to_palmitate_A": 3.32, "to_YAP_A": 3.20},
-      {"res": "Lys336", "to_palmitate_A": 3.24, "to_YAP_A": 3.36},
-      {"res": "Pro357", "to_palmitate_A": 3.69, "to_YAP_A": 3.26},
-      {"res": "Tyr361", "to_palmitate_A": 3.29, "to_YAP_A": 2.90},
-      {"res": "Phe365", "to_palmitate_A": 4.18, "to_YAP_A": 3.46},
-      {"res": "Leu369", "to_palmitate_A": 4.13, "to_YAP_A": 3.42}
+      {
+        "res": "Val334",
+        "to_palmitate_A": 3.32,
+        "to_YAP_A": 3.2
+      },
+      {
+        "res": "Lys336",
+        "to_palmitate_A": 3.24,
+        "to_YAP_A": 3.36
+      },
+      {
+        "res": "Pro357",
+        "to_palmitate_A": 3.69,
+        "to_YAP_A": 3.26
+      },
+      {
+        "res": "Tyr361",
+        "to_palmitate_A": 3.29,
+        "to_YAP_A": 2.9
+      },
+      {
+        "res": "Phe365",
+        "to_palmitate_A": 4.18,
+        "to_YAP_A": 3.46
+      },
+      {
+        "res": "Leu369",
+        "to_palmitate_A": 4.13,
+        "to_YAP_A": 3.42
+      }
     ],
     "cross_validation": "Lys336 and Leu369 independently appear in the K-975 pocket lining of 7CMM, a different crystal form.",
     "retracted": "An earlier pass reported 34.2 A separation. That was an artefact of measuring palmitate in chain A against the YAP peptide bound to chain C. Discarded."
   },
   "clinical": {
-    "drug": "VT3989 (Vivace Therapeutics)", "trial": "NCT04665206", "publication": "Nature Medicine 2025",
-    "n_total": 172, "n_mesothelioma": 135, "mtd": "300 mg once daily continuous",
-    "ORR_pleural_meso_at_MTD": "16.6% (n=30)", "DCR": "86%",
-    "adverse_events": ["albuminuria (reversible)", "peripheral oedema", "fatigue", "nausea"],
-    "regulatory": ["FDA Fast Track - unresectable mesothelioma", "FDA Orphan Drug"],
+    "drug": "VT3989 (Vivace Therapeutics)",
+    "trial": "NCT04665206",
+    "publication": "Nature Medicine 2025",
+    "n_total": 172,
+    "n_mesothelioma": 135,
+    "mtd": "300 mg once daily continuous",
+    "ORR_pleural_meso_at_MTD": "16.6% (n=30)",
+    "DCR": "86%",
+    "adverse_events": [
+      "albuminuria (reversible)",
+      "peripheral oedema",
+      "fatigue",
+      "nausea"
+    ],
+    "regulatory": [
+      "FDA Fast Track - unresectable mesothelioma",
+      "FDA Orphan Drug"
+    ],
     "nf2_caveat": "Patient numbers on active schedules were too small to conclude a response/NF2 association. Responding NF2-wildtype tumours were Merlin-negative by IHC."
   },
-  "downstream_targets": ["CTGF/CCN2", "CYR61/CCN1", "ANKRD1"],
-  "upstream": "NF2/Merlin or LATS1/2 loss -> Hippo kinase cascade inactive -> YAP/TAZ unphosphorylated -> enters nucleus -> binds TEAD"
+  "downstream_targets": [
+    "CTGF/CCN2",
+    "CYR61/CCN1",
+    "ANKRD1"
+  ],
+  "upstream": "NF2/Merlin or LATS1/2 loss -> Hippo kinase cascade inactive -> YAP/TAZ unphosphorylated -> enters nucleus -> binds TEAD",
+  "two_mechanisms": {
+    "lipid_pocket": "Palmitate/myristate site at the conserved Cys. Blocked by VT3989, VT105, K-975. ALLOSTERIC - works by removing the keystone.",
+    "interface": "The YAP-binding surface itself. Blocked by IAG933 (PDB 8P0M), a direct PPI disruptor. COMPETITIVE.",
+    "evidence": "Both visible simultaneously in 8P0M."
+  },
+  "lipid_identity": "Palmitate (C16) in 3KYS/5EMV; myristate (C14) in 8P0M. TEADs are reported to carry both; the narration says 'fatty acid' where the carbon count is not structure-specific.",
+  "vt3989_caveat": {
+    "finding": "VT3989's chemical structure has NOT been publicly disclosed and no VT3989 co-crystal exists in the PDB (Frontiers review lists it as 'structure unavailable').",
+    "implication": "Any MD of VT3989 necessarily uses a modelled/docked pose, not an observed one. It must be labelled as modelled, and validated against the experimental analogues VT105 (7CNL) and K-975 (7CMM)."
+  }
 }
