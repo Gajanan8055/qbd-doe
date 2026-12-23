@@ -8,3 +8,8 @@ render.log
 bench.mjs
 # vendored library — see fetch_deps.sh
 assets/ngl.js
+
+# Blender path: generated geometry and in-progress frames
+blender/surface.ply
+blender/anim/
+blender/anim.log
