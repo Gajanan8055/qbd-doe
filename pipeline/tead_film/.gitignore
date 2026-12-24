@@ -9,7 +9,10 @@ bench.mjs
 # vendored library — see fetch_deps.sh
 assets/ngl.js
 
-# Blender path: generated geometry and in-progress frames
+# Blender path: generated geometry and in-progress frame sequences.
+# Frames and logs are render output, not source - every one of them is
+# reproducible from export_scene.py + make_surface.py + blender/hero.py.
 blender/surface.ply
+blender/*.log
 blender/anim/
-blender/anim.log
+blender/ins_*/
